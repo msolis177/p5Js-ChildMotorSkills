@@ -1,69 +1,53 @@
 # Tiny Tots Playroom
 
-Tiny Tots Playroom is our ASU FSE100 team project. We are building four short activities that help young children practice careful hand and mouse movements. Our development proposal shows a colorful playroom with a shared screen layout for each activity.
+Tiny Tots Playroom is an ASU FSE100 team project by Hank, Mirella, Cayden, and Omar. It is a browser-based p5.js application for toddlers ages 1 to 3. Four short activities use simple cause-and-effect feedback to practice controlled hand and finger movements.
 
-**Cayden's preview file:** [View the HUD and Feed the Dragon preview](https://github.com/msolis177/p5Js-ChildMotorSkills/blob/cayden-development/cayden-hud-preview.html). **See the code:** [the team repository's `cayden-development` branch](https://github.com/msolis177/p5Js-ChildMotorSkills/tree/cayden-development). This branch is for sharing and testing; it has not been merged into the [team repository's `main` branch](https://github.com/msolis177/p5Js-ChildMotorSkills/tree/main).
+## Play the complete application
 
-## What works today
-
-| Storyboard game | Current status |
-| --- | --- |
-| 1. Pump It Up | HUD picture only; balloon game is not built yet. |
-| 2. Bubbles | HUD picture only; bubble game is not built yet. |
-| 3. Feed the Dragon | Playable scooping game in Cayden's HUD preview. |
-| 4. Pour It In | HUD picture only; pouring game is not built yet. |
-
-Cayden's HUD prototype shows the activity title, Home and Sound buttons, a game area, Try Again and Next buttons, four progress dots, and a “Game X of 4” label. It uses simple p5.js shapes to suggest the storyboard's cream background, colorful toys, and rubber duck.
-
-This is still a **separate preview**, not the finished team application. The main `index.html` and `sketch.js` still show the original gray starter canvas. The preview does not yet have the storyboard's start screen, game-selection screen, completed-game X marks, or final celebration screen. Home returns to Game 1 in the prototype. Next cycles through the four preview screens. The dots show the current screen, not completed games.
-
-## Run the preview
-
-Open a terminal in the project folder and start a small local web server:
+Start a local web server in this folder:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000/cayden-hud-preview.html` in a browser. In Codespaces, open the forwarded port 8000 and add `/cayden-hud-preview.html` to its URL. If you only want to inspect it on GitHub, use the [preview file on the `cayden-development` branch](https://github.com/msolis177/p5Js-ChildMotorSkills/blob/cayden-development/cayden-hud-preview.html) instead. The separate starter page is at `http://localhost:8000/index.html`.
+Then open `http://localhost:8000/index.html`. No package installation or build step is required; the p5.js libraries and all game assets are included in the repository.
 
-A web server matters here because the game loads sound files. Opening the HTML file directly from the file manager may stop the sounds from loading. The project already includes p5.js and p5.sound in `libraries/`; there is no package installation step.
+Opening the HTML files directly from a file manager is not recommended because browsers may block the sound files.
 
-## Play Feed the Dragon
+## Activities
 
-Click **Next** twice to reach Game 3. Drag the spoon's round end into the red bowl to pick up food. Then drag it gently toward the dragon's mouth and release there. You can pause and pick up the spoon again along the way. Moving too fast spills the food; letting go near the dragon but outside its mouth counts as a miss. Press **Try Again** to reset after either result. The **Sound** button turns the game's sound effects on or off.
+| Activity | Fine motor interaction | Completion goal |
+| --- | --- | --- |
+| Pump It Up | Press and release with controlled timing | Make three balloons without overinflating them |
+| Pour It In | Drag a colored pitcher and hold it over the matching cup | Complete five correct pours |
+| Feed the Dragon | Scoop cake and move the spoon slowly to the dragon's mouth | Feed the dragon three bites |
+| Bubbles | Trace a circular path, then tap the bubble | Make and pop four bubbles |
 
-## Where things go
+Each activity gives immediate visual and sound feedback. Home returns to the shared game menu, where completed activities receive a checkmark. Completing all four activities opens the birthday celebration screen. Play Again clears the completion marks and starts a new round.
 
-| Folder or file | Purpose |
+## Project structure
+
+| Path | Purpose |
 | --- | --- |
-| `games/Pouring/`, `games/Balloon Pump/`, `games/Bubbles/` | Spaces for teammates' future games. |
-| `games/Feed The Dragon/feedTheDragon.js` | Cayden's playable spoon and dragon game. |
-| `hud/caydenHUD.js` | Cayden's shared HUD prototype and its buttons. |
-| `assets/images/` and `assets/sounds/` | Pictures and short sound effects. |
-| `libraries/` | The p5.js libraries already supplied with the project. |
-| `cayden-hud-preview.html` | Loads the HUD, Feed the Dragon, and sound files for testing. |
-| `index.html`, `sketch.js`, `style.css` | Original starter page and code. |
+| `index.html` | Application start screen |
+| `accessmenu.html` | Shared activity selection and completion tracking |
+| `games/` | One folder for each activity |
+| `cayden-hud-preview.html` | Feed the Dragon activity page |
+| `finishScreen.html` | Final celebration after all activities are complete |
+| `Global.js` | Shared music, mute state, and touch support |
+| `assets/` | Images and sound effects used by the application |
+| `libraries/` | Local p5.js and p5.sound libraries |
 
-The current preview loads each JavaScript file with a `<script>` tag. The HUD calls `drawFeedTheDragon()` only on Game 3 and sends mouse actions to that game. This is a small example of how another game can connect. There is no automatic game loader. Coordinate with the team before editing the shared HUD or preview page.
+## Testing checklist
 
-## Working together with GitHub
-
-Check your branch and changes before editing:
-
-```bash
-git branch --show-current
-git status
-```
-
-Work on your own branch. Save only the files you meant to change with `git add`, then make a commit and push your branch for review. To get changes from GitHub while on a branch that already tracks its remote branch, run `git pull`. See [TEAM_GUIDE.md](TEAM_GUIDE.md) for a step-by-step example, including creating a branch. Ask before changing a teammate's game or a shared file, and use a pull request when your work is ready for the group to review. Do not push directly to `main`. Cayden's fork is a convenient place to view this prototype, not the team's final combined app.
+1. Open the application through a local server.
+2. Confirm the Start button opens the four-game menu.
+3. Open each activity and confirm Home returns to the menu.
+4. Complete each activity and confirm its menu card receives a checkmark.
+5. Confirm the final activity redirects to the celebration screen.
+6. Select Play Again and confirm all completion marks are cleared.
+7. Test once with sound on and once with sound muted.
 
 ## Sound credits
 
-The three WAV files in `assets/sounds/` come from [Kenney's Interface Sounds pack](https://kenney.nl/assets/interface-sounds), licensed [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The [WAV copies](https://github.com/Calinou/kenney-interface-sounds) are converted from Kenney's original OGG files without changing their sound. Credit is optional under CC0, but we thank Kenney for sharing them.
-
-| File | Used for |
-| --- | --- |
-| `pluck_001.wav` | Picking up food. |
-| `drop_001.wav` | Spilling food or missing the mouth. |
-| `confirmation_002.wav` | Feeding the dragon. |
+The WAV effects in `assets/sounds/` come from Kenney's Interface Sounds pack, released under CC0. The project also includes music and activity-specific effects in the same folder.

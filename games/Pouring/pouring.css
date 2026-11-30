@@ -97,6 +97,7 @@ body {
 /* p5.js canvas */
 
 #game-container {
+  position: relative;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -284,5 +285,24 @@ button[hidden] {
     75% {
         transform: translateY(-20px) rotate(8deg);
     }
+}
+
+#startScreen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 10;
+}
+
+#startScreen h2 {
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+#startScreen[hidden] {
+    display: none;  
 }
 

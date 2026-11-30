@@ -3,6 +3,7 @@ let hankFinishConfetti;
 let hankPartyElephant;
 let hankPartyBalloon;
 let hankPartyBubbleFriend;
+let hankPartyPouringFriend;
 
 const hankPartyButtons = {
   playAgain: { x: 260, y: 520, width: 200, height: 60 },
@@ -266,7 +267,7 @@ function hankFinishMousePressed() {
       }
     );
 
-    window.location.href = "../index.html";
+    window.location.href = "index.html";
     return;
   }
 
@@ -277,6 +278,6 @@ function hankFinishMousePressed() {
       hankPartyButtons.home
     )
   ) {
-    window.location.href = '../accessmenu.html';
+    window.location.href = "accessmenu.html";
   }
 }

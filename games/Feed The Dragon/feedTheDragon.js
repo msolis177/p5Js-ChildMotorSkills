@@ -8,7 +8,7 @@ let spoonOffsetX = 0;
 let spoonOffsetY = 0;
 let spoonHasFood = false;
 let dragonResult = "idle"; // idle, spilled, missed, fed, or complete
-let dragonMessage = "Scoop cake, then follow the dots slowly.";
+let dragonMessage = "Get cake.";
 let lastSpoonMoveTime = 0;
 let spillStartedAt = 0;
 let dragonRoundFinishedAt = 0;
@@ -19,6 +19,7 @@ const bowlX = 300;
 const bowlY = 330;
 const mouthX = 690;
 const mouthY = 334;
+const mouthTargetRadius = 58;
 const safeSpoonSpeed = 1400; // pixels per second
 const dragonFeedsNeeded = 3;
 const dragonCenterButton = { x: 370, y: 322, width: 220, height: 58 };
@@ -45,7 +46,7 @@ function resetDragonRound() {
   spoonDragging = false;
   spoonHasFood = false;
   dragonResult = "idle";
-  dragonMessage = "Scoop cake, then follow the dots slowly.";
+  dragonMessage = "Get cake.";
   lastSpoonMoveTime = 0;
   spillStartedAt = 0;
   dragonRoundFinishedAt = 0;
@@ -110,8 +111,8 @@ function drawDragonDirections() {
   fill("#59433A");
   textAlign(CENTER, CENTER);
   textStyle(BOLD);
-  textSize(14);
-  text("1. SCOOP CAKE   2. FOLLOW THE DOTS SLOWLY   3. FEED 3 TIMES", 480, 167);
+  textSize(20);
+  text(spoonHasFood ? "FEED DRAGON" : "GET CAKE", 480, 167);
   textStyle(NORMAL);
 }
 
@@ -217,6 +218,20 @@ function drawSmallDragon() {
   circle(689, 300, 12);
   circle(737, 300, 12);
 
+  // Once the spoon has cake, a simple pulsing ring shows where it should go.
+  if (spoonHasFood && dragonResult === "idle") {
+    const mouthPulse = 64 + 8 * sin(millis() / 180);
+    push();
+    noFill();
+    stroke(255, 212, 90, 115);
+    strokeWeight(10);
+    ellipse(mouthX, mouthY, mouthPulse + 18, mouthPulse);
+    stroke(255, 240, 138, 210);
+    strokeWeight(5);
+    ellipse(mouthX, mouthY, mouthPulse + 5, mouthPulse - 13);
+    pop();
+  }
+
   // The spoon must reach this visible, dark mouth.
   fill(dragonResult === "fed" ? "#C54D46" : "#6D3940");
   ellipse(mouthX, mouthY, 48, 31);
@@ -240,6 +255,18 @@ function drawSmallDragon() {
 }
 
 function drawSpoon() {
+  // Before cake is collected, a pulsing glow helps children find the spoon.
+  if (!spoonHasFood && dragonResult === "idle") {
+    const spoonPulse = 70 + 8 * sin(millis() / 180);
+    push();
+    noStroke();
+    fill(255, 212, 90, 90);
+    circle(spoonX + 15, spoonY - 12, spoonPulse + 18);
+    fill(255, 240, 138, 155);
+    circle(spoonX + 15, spoonY - 12, spoonPulse);
+    pop();
+  }
+
   // Handle points up and right, leaving the round end easy to drag.
   stroke("#7B858A");
   strokeWeight(13);
@@ -302,7 +329,7 @@ function drawDragonFailureScreen() {
 
   fill("#59433A");
   textSize(15);
-  text("Your progress is back to 0. Follow the new path and try again.", 480, 302);
+  text("Try again. Move slowly along the dots.", 480, 302);
   textStyle(NORMAL);
 
   drawHudButton(dragonCenterButton, "TRY AGAIN", "#F47A5A");
@@ -327,10 +354,10 @@ function drawDragonCompleteScreen() {
 
   fill("#59433A");
   textSize(16);
-  text("You delivered 3 cake bites without spilling.", 480, 304);
+  text("You fed the dragon 3 cake bites!", 480, 304);
   textStyle(NORMAL);
 
-  drawHudButton(dragonCenterButton, "NEXT", "#74C365");
+  drawHudButton(dragonCenterButton, "HOME", "#74C365");
 }
 
 function feedDragonResultMousePressed() {
@@ -364,7 +391,7 @@ function feedDragonMousePressed() {
   if (dragonResult !== "idle") return;
 
   // The child can grab either the round end or the lower handle.
-  const nearSpoon = dist(mouseX, mouseY, spoonX + 15, spoonY - 12) < 55;
+  const nearSpoon = dist(mouseX, mouseY, spoonX + 15, spoonY - 12) < 65;
   if (nearSpoon) {
     if (hudSoundOn) userStartAudio();
     spoonDragging = true;
@@ -389,7 +416,7 @@ function feedDragonMouseDragged() {
 
   if (!spoonHasFood && dist(spoonX, spoonY, bowlX, bowlY + 12) < 73) {
     spoonHasFood = true;
-    dragonMessage = "Cake collected! Follow the dots slowly.";
+    dragonMessage = "Feed dragon.";
     playDragonSound(scoopSound);
   } else if (
     spoonHasFood &&
@@ -397,7 +424,6 @@ function feedDragonMouseDragged() {
     speed > safeSpoonSpeed
   ) {
     dragonResult = "spilled";
-   
     dragonMessage = "Oops! The cake spilled.";
     spillStartedAt = now;
     spoonHasFood = false;
@@ -415,7 +441,7 @@ function feedDragonMouseReleased() {
     return;
   }
 
-  if (dist(spoonX, spoonY, mouthX, mouthY) < 39) {
+  if (dist(spoonX, spoonY, mouthX, mouthY) < mouthTargetRadius) {
     dragonFeedsCompleted += 1;
     spoonHasFood = false;
     playDragonSound(successSound);
@@ -432,17 +458,17 @@ function feedDragonMouseReleased() {
     }
   } else if (spoonX > 610) {
     dragonResult = "missed";
-    dragonFeedsCompleted = 0;
     dragonMessage = "Missed the mouth.";
     spoonHasFood = false;
     playDragonSound(spillSound);
   } else {
-    dragonMessage = "Keep following the dots slowly toward the dragon.";
+    dragonMessage = "Feed dragon.";
   }
 }
 
 function playDragonSound(sound) {
-  if (!hudSoundOn || !sound || !sound.isLoaded()) return;
+  const soundMuted = localStorage.getItem("tinyTots.soundMuted") === "true";
+  if (soundMuted || !hudSoundOn || !sound || !sound.isLoaded()) return;
   sound.setVolume(0.3);
   sound.play();
 }

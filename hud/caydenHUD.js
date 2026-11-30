@@ -208,7 +208,7 @@ function updateHudCursor() {
   const overSpoon =
     hudCurrentGame === 2 &&
     dragonResult === "idle" &&
-    dist(mouseX, mouseY, spoonX + 15, spoonY - 12) < 55;
+    dist(mouseX, mouseY, spoonX + 15, spoonY - 12) < 65;
 
   cursor(overButton || overSpoon ? HAND : ARROW);
 }

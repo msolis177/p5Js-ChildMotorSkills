@@ -1,7 +1,7 @@
 
 const GAME_TIME = 30;
 const POUR_TIME = 3000;
-const pouringSound = new Audio("/assets/sounds/pouring_water.mp3");
+const pouringSound = new Audio("../../assets/sounds/pouring_water.mp3");
 pouringSound.loop = true;
 const buttonSound = new Audio("./confirmation_002.wav");
 buttonSound.volume = 0.5;
@@ -78,11 +78,11 @@ function resetGame() {
   newRound();
 
   updateDisplay();
-  setMessage("Press Start to begin!");
+  setMessage("");
 
   document.getElementById("startBtn").hidden = false;
   document.getElementById("doneBtn").hidden = true;
-  document.getElementById("restartBtn").hidden = false;
+  document.getElementById("restartBtn").hidden = true;
 
   updateStars();
 }
@@ -90,10 +90,12 @@ function resetGame() {
 function startGame() {
   resetGame();
   gameState = "playing";
+  document.getElementById("startScreen").hidden = true;
+  document.getElementById("restartBtn").hidden = false;
   endTime = millis() + GAME_TIME * 1000;
 
   document.getElementById("startBtn").hidden = true;
-  setMessage("Drag the pitcher to the matching cup!");
+  setMessage("Pour the colors!");
 }
 
 function newRound() {
@@ -126,6 +128,10 @@ function resetPitcher() {
 function draw() {
   background("#fffaf0");
 
+  if (gameState === "ready") {
+    return;
+  }
+
   if (gameState === "playing") {
     timeLeft = max(0, ceil((endTime - millis()) / 1000));
 
@@ -142,9 +148,7 @@ function draw() {
     handlePouring();
   }
 
-  if (gameState === "celebrating") {
-    drawCelebration();
-  }
+  
 
   updateDisplay();
 }
@@ -428,7 +432,6 @@ function finishGame() {
   if (score >= 5) {
     gameState = "celebrating";
     celebrationStart = millis();
-    createConfetti();
     setMessage("GOLD STAR! Amazing job!");
   } else if (score >= 3) {
     setMessage("SILVER STAR! Great job!");
@@ -469,40 +472,6 @@ function updateStars() {
     "earned",
     score >= 5
   );
-}
-
-function createConfetti() {
-  particles = [];
-
-  for (let i = 0; i < 100; i++) {
-    particles.push({
-      x: random(width),
-      y: random(-height, 0),
-      speed: random(2, 6),
-      size: random(5, 12),
-      color: random(COLORS).hex
-    });
-  }
-}
-
-function drawCelebration() {
-  for (const p of particles) {
-    noStroke();
-    fill(p.color);
-    rect(p.x, p.y, p.size, p.size);
-
-    p.y += p.speed;
-
-    if (p.y > height) {
-      p.y = -10;
-      p.x = random(width);
-    }
-  }
-
-  fill("#333");
-  textAlign(CENTER);
-  textSize(35);
-  setMessage("");
 }
 
 function updateDisplay() {
