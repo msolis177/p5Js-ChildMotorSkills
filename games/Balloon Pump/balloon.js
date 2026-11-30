@@ -210,23 +210,26 @@ for (let i = 0; i < 3; i++) {
   pop();
 }
 
-  // Lifting finger and upward arrow cue the child to release.
-  if (holdingPump && balloonPressure >= 60) {
+     if (holdingPump && now >= popUntil && !complete) {
+    push();
     noStroke();
-    fill("#59433A");
-    textSize(46);
+    textAlign(CENTER, CENTER);
+    textSize(64);
 
-    const lift = (Math.sin(now / 250) + 1) * 8;
-    text("☝️", 280, 295 - lift);
+    if (balloonPressure >= 60) {
+      const lift = (Math.sin(now / 250) + 1) * 6;
+      text("✋", 200, 175 - lift);
 
-    stroke(
-      balloonPressure >= 80 ? "#EF5350" : "#569D38"
-    );
-    strokeWeight(5);
+      stroke("#569D38");
+      strokeWeight(5);
+      line(245, 195, 245, 155);
+      line(245, 155, 235, 167);
+      line(245, 155, 255, 167);
+    } else {
+      text("✊", 200, 175);
+    }
 
-    line(330, 300, 330, 265);
-    line(330, 265, 320, 277);
-    line(330, 265, 340, 277);
+    pop();
   }
 
   if (complete) {

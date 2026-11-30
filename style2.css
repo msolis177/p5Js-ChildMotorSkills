@@ -102,3 +102,21 @@ h1 {
   height: 100%;
   object-fit: contain;
 }
+@keyframes gamePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.game-card {
+  animation: gamePulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card {
+    animation: none;
+  }
+}
