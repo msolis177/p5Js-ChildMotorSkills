@@ -7,8 +7,9 @@ let spoonDragging = false;
 let spoonOffsetX = 0;
 let spoonOffsetY = 0;
 let spoonHasFood = false;
+let spoonHasBeenGrabbed = false;
 let dragonResult = "idle"; // idle, spilled, missed, fed, or complete
-let dragonMessage = "Get cake.";
+let dragonMessage = "Grab the glowing spoon.";
 let lastSpoonMoveTime = 0;
 let spillStartedAt = 0;
 let dragonRoundFinishedAt = 0;
@@ -45,8 +46,9 @@ function resetDragonRound() {
   spoonY = 255;
   spoonDragging = false;
   spoonHasFood = false;
+  spoonHasBeenGrabbed = false;
   dragonResult = "idle";
-  dragonMessage = "Get cake.";
+  dragonMessage = "Grab the glowing spoon.";
   lastSpoonMoveTime = 0;
   spillStartedAt = 0;
   dragonRoundFinishedAt = 0;
@@ -106,14 +108,67 @@ function updateDragonRound() {
 function drawDragonDirections() {
   noStroke();
   fill("#FFF0BF");
-  rect(132, 146, 696, 42, 18);
+  rect(132, 146, 696, 50, 18);
 
   fill("#59433A");
   textAlign(CENTER, CENTER);
   textStyle(BOLD);
-  textSize(20);
-  text(spoonHasFood ? "FEED DRAGON" : "GET CAKE", 480, 167);
+  textSize(19);
+
+  if (!spoonHasBeenGrabbed && !spoonHasFood) {
+    text("1. GRAB THE GLOWING SPOON", 480, 171);
+  } else if (!spoonHasFood) {
+    text("2. DRAG THE SPOON TO THE CAKE", 480, 171);
+  } else {
+    text("3. MOVE SLOWLY ON THE DOTS TO THE DRAGON", 480, 171);
+  }
+
   textStyle(NORMAL);
+
+  if (dragonResult !== "idle") return;
+
+  if (!spoonHasBeenGrabbed && !spoonHasFood) {
+    // The first arrow disappears as soon as the child grabs the spoon.
+    drawDragonArrow(555, 215, spoonX + 24, spoonY - 20, "#E05A47");
+  } else if (!spoonHasFood) {
+    drawDragonArrow(spoonX - 20, spoonY + 14, bowlX + 20, bowlY - 12, "#E05A47");
+  } else {
+    drawSlowBadge();
+    drawDragonArrow(430, 287, 610, 287, "#2F884B");
+  }
+}
+
+function drawDragonArrow(fromX, fromY, toX, toY, arrowColor) {
+  const angle = atan2(toY - fromY, toX - fromX);
+  const pulse = 1 + 0.08 * sin(millis() / 170);
+
+  push();
+  stroke(arrowColor);
+  strokeWeight(7);
+  strokeCap(ROUND);
+  line(fromX, fromY, toX, toY);
+
+  translate(toX, toY);
+  rotate(angle);
+  scale(pulse);
+  noStroke();
+  fill(arrowColor);
+  triangle(0, 0, -24, -14, -24, 14);
+  pop();
+}
+
+function drawSlowBadge() {
+  push();
+  noStroke();
+  fill("#DDF2D3");
+  rect(402, 205, 156, 38, 18);
+  fill("#2F884B");
+  textAlign(CENTER, CENTER);
+  textStyle(BOLD);
+  textSize(16);
+  text("SLOW = NO SPILLS", 480, 224);
+  textStyle(NORMAL);
+  pop();
 }
 
 function drawDragonProgressBar() {
@@ -395,6 +450,8 @@ function feedDragonMousePressed() {
   if (nearSpoon) {
     if (hudSoundOn) userStartAudio();
     spoonDragging = true;
+    spoonHasBeenGrabbed = true;
+    dragonMessage = "Now drag the spoon to the cake.";
     spoonOffsetX = mouseX - spoonX;
     spoonOffsetY = mouseY - spoonY;
     lastSpoonMoveTime = millis();
@@ -416,7 +473,7 @@ function feedDragonMouseDragged() {
 
   if (!spoonHasFood && dist(spoonX, spoonY, bowlX, bowlY + 12) < 73) {
     spoonHasFood = true;
-    dragonMessage = "Feed dragon.";
+    dragonMessage = "Cake ready! Follow the dots slowly.";
     playDragonSound(scoopSound);
   } else if (
     spoonHasFood &&
@@ -462,7 +519,7 @@ function feedDragonMouseReleased() {
     spoonHasFood = false;
     playDragonSound(spillSound);
   } else {
-    dragonMessage = "Feed dragon.";
+    dragonMessage = "Keep moving slowly along the dots.";
   }
 }
 
